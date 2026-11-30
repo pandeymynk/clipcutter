@@ -12,6 +12,7 @@ FFMPEG_TAG=${FFMPEG_TAG:-n8.1.3}
 X264_REF=${X264_REF:-b35605ace3ddf7c1a5d67a2eb553f034aef41d55}   # x264 "stable" branch
 QJS_TAG=${QJS_TAG:-v0.18.0}
 WHISPER_TAG=${WHISPER_TAG:-v1.9.6}
+MBEDTLS_TAG=${MBEDTLS_TAG:-mbedtls-3.6.8}
 API=${API:-29}            # Android 10
 JOBS=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
 
@@ -61,6 +62,17 @@ if want ffmpeg && [ ! -f "$PREFIX/lib/libx264.a.nosve" ]; then
    make -j"$JOBS" && make install && touch "$PREFIX/lib/libx264.a.nosve")
 fi
 
+# ---------- mbedtls (static): gives ffmpeg https:// ----------
+# yt-dlp hands ffmpeg the video URL when it downloads only part of a video (long streams, per-clip
+# sections) and for some HLS/DASH streams. Without TLS, ffmpeg can't open https and every one of those fails.
+if want ffmpeg && [ ! -f "$PREFIX/lib/libmbedtls.a" ]; then
+  fetch mbedtls https://github.com/Mbed-TLS/mbedtls.git "$MBEDTLS_TAG"
+  git -C "$SRC/mbedtls" submodule update -q --init --depth 1
+  cmake -S "$SRC/mbedtls" -B "$BUILD/mbedtls" "${CMAKE_ANDROID[@]}" -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+    -DENABLE_PROGRAMS=OFF -DENABLE_TESTING=OFF -DUSE_SHARED_MBEDTLS_LIBRARY=OFF -DUSE_STATIC_MBEDTLS_LIBRARY=ON
+  cmake --build "$BUILD/mbedtls" -j"$JOBS" && cmake --install "$BUILD/mbedtls"
+fi
+
 # ---------- ffmpeg + ffprobe ----------
 if want ffmpeg; then
   fetch ffmpeg https://git.ffmpeg.org/ffmpeg.git "$FFMPEG_TAG"
@@ -69,7 +81,7 @@ if want ffmpeg; then
      --prefix="$BUILD/ffmpeg" --target-os=android --arch=aarch64 --cpu=armv8-a --enable-cross-compile \
      --cc="$CC" --cxx="$CXX" --ar="$TC/bin/llvm-ar" --nm="$TC/bin/llvm-nm" --ranlib="$TC/bin/llvm-ranlib" \
      --strip="$TC/bin/llvm-strip" --sysroot="$SYSROOT" --pkg-config=pkg-config --pkg-config-flags=--static \
-     --enable-pic --enable-gpl --enable-libx264 --enable-zlib --disable-autodetect \
+     --enable-pic --enable-gpl --enable-version3 --enable-libx264 --enable-mbedtls --enable-zlib --disable-autodetect \
      --enable-static --disable-shared --disable-doc --disable-ffplay --disable-debug --disable-devices --enable-indev=lavfi \
      --disable-sve --disable-sve2 --disable-sme --disable-sme2 \
      --disable-encoders --enable-encoder=libx264,aac,png,mjpeg,pcm_s16le,pcm_f32le,flac,libx264rgb,rawvideo,wrapped_avframe \
