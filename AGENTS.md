@@ -143,6 +143,8 @@ Key rule: the website never downloads a whole video. It analyses text, then down
 - **Android:** apps may only exec files from the native-library folder, so tools ship as `lib*.so` and
   `android_app.setup()` symlinks them into `<files>/bin`. ffmpeg needs `--enable-indev=lavfi` (the hook "boom")
   and must be built **without SVE** (emulators/devices that report it but trap it crash with SIGILL).
+  It also needs **TLS (mbedtls)**: yt-dlp hands ffmpeg the https URL for per-clip sections of long streams (>2 h,
+  i.e. most Twitch/Kick VODs); without it every long stream failed with "Protocol not found".
   Chaquopy's FreeType can't draw colour emoji (`render._emoji_face` checks and skips them).
 - **Facecam on Android:** `system.face_backend()` is "opencv" on desktop and "android" (android.media.FaceDetector
   through Chaquopy) on the phone; both feed `facecam._pick` (same small/off-centre/stable rule). Split layouts don't
