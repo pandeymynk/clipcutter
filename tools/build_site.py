@@ -7,7 +7,7 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parents[1] / "web"
 SITE = "https://clipcutter.in"
 REL = "https://github.com/pandeymynk/clipcutter/releases/latest"
-VERSION = "0.2.2"   # the GitHub release the download buttons point at (files are named with it)
+VERSION = "0.2.3"   # the GitHub release the download buttons point at (files are named with it)
 FILE = f"https://github.com/pandeymynk/clipcutter/releases/download/v{VERSION}/ClipCutter-{VERSION}"
 EXE, DMG, APK = f"{FILE}-windows-x64-setup.exe", f"{FILE}-mac-arm64.dmg", f"{FILE}-android-arm64.apk"
 REPO = "https://github.com/pandeymynk/clipcutter"
