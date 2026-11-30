@@ -132,6 +132,7 @@ def index():
                        ["", "KeyError: 'OPENAI_API_KEY'"]])
     ok = json.dumps([["cmd", "> Paste link · 3 clips · Make clips"], ["ok", "✓ Downloaded · found 9 moments"],
                      ["ok", "✓ clip_01.mp4  virality 75"], ["ok", "✓ 3 clips ready"]])
+    term, ok = (s.replace("'", "&#39;") for s in (term, ok))   # they go in data-type='…' attributes
     return head("ClipCutter: free AI clipping app for GTA 6 streams",
                 "Free app for Windows, Mac and Android. Paste a stream link and get vertical 9:16 clips with a hook and word-by-word captions. No code, no API keys.") + nav() + f"""
 <main>
